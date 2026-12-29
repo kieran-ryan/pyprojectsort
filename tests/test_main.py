@@ -71,6 +71,26 @@ def test_valid_config_file_path(is_file):
     assert _read_config_file(file_path) == file_path
 
 
+def test_sort_dependencies_by_name():
+    """Version specifiers and extras should not affect package name order."""
+    packages = ["tomli-w==1.0.0", "tomli==2.0.1", "lib-core", "lib[extra]>=1"]
+    project = {
+        "project": {
+            "dependencies": packages,
+            "optional-dependencies": {"dev": packages},
+        },
+        "tool": {"example": {"dependencies": packages}},
+    }
+
+    result = reformat_pyproject(project)
+
+    expected = ["lib[extra]>=1", "lib-core", "tomli==2.0.1", "tomli-w==1.0.0"]
+    assert result["project"]["dependencies"] == expected
+    assert result["project"]["optional-dependencies"]["dev"] == expected
+    assert result["tool"]["example"]["dependencies"][0] == "lib-core"
+    assert reformat_pyproject(result) == result
+
+
 def test_reformat_pyproject():
     """Test pyproject toml is reformatted."""
     pyproject = {
