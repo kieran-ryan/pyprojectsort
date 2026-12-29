@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## Unreleased
 
+### Fixed
+
+- Sort project dependencies by package name ([#88](https://github.com/kieran-ryan/pyprojectsort/pull/88)).
+
 ### Removed
 
 - Drop support for end-of-life Python 3.7

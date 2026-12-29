@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import pathlib
+import re
 import sys
 from difflib import unified_diff
 from importlib.metadata import version
@@ -118,9 +119,18 @@ def _parse_pyproject_toml(file: pathlib.Path) -> dict[str, Any]:
 
 def reformat_pyproject(pyproject: dict | list) -> dict:
     """Reformat pyproject toml file."""
+    return _reformat(pyproject, ())
+
+
+def _requirement_name(requirement: str) -> str:
+    """Keep only the distribution name before extras, versions or markers."""
+    return re.split(r"[^a-zA-Z0-9._-]", requirement.lstrip(), maxsplit=1)[0]
+
+
+def _reformat(pyproject: Any, path: tuple[str, ...]) -> Any:
     if isinstance(pyproject, dict):
         return {
-            key: reformat_pyproject(value)
+            key: _reformat(value, (*path, key))
             for key, value in natsort.natsorted(pyproject.items())
         }
     if isinstance(pyproject, list):
@@ -130,14 +140,20 @@ def reformat_pyproject(pyproject: dict | list) -> dict:
             """Populate data types map based on item type."""
             data_type = type(item)
             container = data_types[data_type]
-            container.append(reformat_pyproject(item))
+            container.append(_reformat(item, path))
 
         list(map(update_data_type, pyproject))
 
+        dependencies = path == ("project", "dependencies") or path[:-1] == (
+            "project",
+            "optional-dependencies",
+        )
         return (
             data_types[bool]
             + sorted(data_types[int] + data_types[float], key=float)
-            + natsort.natsorted(data_types[str])
+            + natsort.natsorted(
+                data_types[str], key=_requirement_name if dependencies else None
+            )
             + _bubble_sort(data_types[list])
             + _bubble_sort(data_types[dict])
         )

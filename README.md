@@ -19,7 +19,7 @@ This package enforces consistent formatting of pyproject.toml files, reducing me
 - Alphanumerically sorts pyproject.toml by:
     - section
     - section key
-    - list value
+    - list value (by package name for project dependencies and optional dependencies)
 - Reformats pyproject.toml to a standardised style
     - line per list value
     - double quotations
