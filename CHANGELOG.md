@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ### Fixed
 
-- Sort project dependencies by package name ([#29](https://github.com/kieran-ryan/pyprojectsort/issues/29)).
+- Sort project dependencies by package name ([#88](https://github.com/kieran-ryan/pyprojectsort/pull/88)).
 
 ### Removed
 
